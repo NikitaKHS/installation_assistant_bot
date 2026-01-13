@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Server {
+  id           String   @id @default(uuid())
+  name         String
+  rack         String?
+  serialNumber String?
+  ip           String?
+  ports        Port[]
+  tasks        Task[]
+  ownerId      String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Port {
+  id           String  @id @default(uuid())
+  category     String
+  portNumber   String
+  switchName   String?
+  socketNumber String?
+  isMcLag      Boolean @default(false)
+  serverId     String
+  server       Server  @relation(fields: [serverId], references: [id], onDelete: Cascade)
+}
+
+model Task {
+  id        String   @id @default(uuid())
+  url       String
+  serverId  String
+  server    Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Partnership {
+  id        String   @id @default(uuid())
+  ownerId   String
+  partnerId String
+  createdAt DateTime @default(now())
+
+  @@unique([ownerId, partnerId])
+}
